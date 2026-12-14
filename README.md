@@ -13,7 +13,7 @@ Die Datei `index.html` in diesem Repo ist immer die neueste Version. Was sich ge
 
 ## Wie Releases entstehen
 
-Dieses Repo enthält keinen Quellcode – der liegt in [aaronb-btc/btc-hampter](https://github.com/aaronb-btc/btc-hampter).
+Dieses Repo enthält keinen Quellcode, sondern nur die fertigen Builds.
 
 1. Im Quellcode-Repo wird ein Versions-Tag gepusht (z. B. `0.3.0`).
 2. Der dortige Workflow testet und baut das Spiel und legt `index.html` und den CHANGELOG-Eintrag hier ab – mit demselben Tag.

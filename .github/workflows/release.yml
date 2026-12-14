@@ -1,8 +1,8 @@
 # Legt zu jedem Versions-Tag (z. B. 0.3.0) ein GitHub-Release an
 # und hängt den Build als btc-hamster-<version>.html an.
 #
-# Normalerweise pusht der Workflow „Release veröffentlichen“ im Quellcode-Repo
-# (aaronb-btc/btc-hampter) Build und Tag hierher. Ein von Hand gepushter Tag funktioniert genauso.
+# Normalerweise pusht der Release-Workflow des Quellcode-Repos Build und Tag hierher.
+# Ein von Hand gepushter Tag funktioniert genauso.
 #
 # Release-Titel = erste Zeile des annotierten Tags, Beschreibung = der Rest.
 # Läuft mit dem eigenen GITHUB_TOKEN dieses Repos – kein weiteres Secret nötig.
