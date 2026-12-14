@@ -1,0 +1,4 @@
+# Builds byte-genau so ablegen, wie der Workflow sie erzeugt (LF), keine Zeilenend-Umwandlung
+index.html -text
+*.md text eol=lf
+*.yml text eol=lf

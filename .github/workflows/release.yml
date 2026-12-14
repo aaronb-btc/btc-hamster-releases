@@ -1,0 +1,69 @@
+# Legt zu jedem Versions-Tag (z. B. 0.3.0) ein GitHub-Release an
+# und hängt den Build als btc-hamster-<version>.html an.
+#
+# Normalerweise pusht der Workflow „Release veröffentlichen“ im Quellcode-Repo
+# (aaronb-btc/btc-hampter) Build und Tag hierher. Ein von Hand gepushter Tag funktioniert genauso.
+#
+# Release-Titel = erste Zeile des annotierten Tags, Beschreibung = der Rest.
+# Läuft mit dem eigenen GITHUB_TOKEN dieses Repos – kein weiteres Secret nötig.
+
+name: GitHub-Release anlegen
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Vorhandener Tag, für den das Release (neu) angelegt werden soll, z. B. 0.3.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Stand des Tags auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.ref_name }}
+
+      - name: Titel und Notizen aus dem Tag lesen
+        run: |
+          git fetch --force origin "refs/tags/$VERSION:refs/tags/$VERSION"
+          if [ "$(git cat-file -t "$VERSION")" = tag ]; then
+            title="$(git tag -l --format='%(contents:subject)' "$VERSION")"
+            git tag -l --format='%(contents:body)' "$VERSION" | sed '/-----BEGIN PGP SIGNATURE-----/,$d' > notes.md
+          else
+            title=""
+            : > notes.md
+          fi
+          [ -n "$title" ] || title="BTC-Hamster $VERSION"
+          [ -s notes.md ] || echo "Keine Release-Notizen angegeben." > notes.md
+          echo "TITLE=$title" >> "$GITHUB_ENV"
+
+      - name: Build prüfen
+        run: |
+          if [ ! -s index.html ]; then
+            echo "::error::index.html fehlt im Stand von $VERSION."
+            exit 1
+          fi
+          cp index.html "btc-hamster-$VERSION.html"
+
+      - name: GitHub-Release anlegen oder aktualisieren
+        run: |
+          asset="btc-hamster-$VERSION.html"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release edit "$VERSION" --title "$TITLE" --notes-file notes.md
+            gh release upload "$VERSION" "$asset" --clobber
+          else
+            gh release create "$VERSION" "$asset" --verify-tag --title "$TITLE" --notes-file notes.md
+          fi
+          echo "### Release $VERSION: https://github.com/$GH_REPO/releases/tag/$VERSION" >> "$GITHUB_STEP_SUMMARY"
