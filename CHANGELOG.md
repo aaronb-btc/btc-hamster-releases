@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 – 2026-12-14
+
+- Keine Änderungen am Spiel
+- Releases werden jetzt automatisch per GitHub Actions veröffentlicht
+
 ## 0.2.0 – 2026-12-02
 
 - Umbau auf Vue 3 + Vite, Build als eine einzige index.html (läuft auch per Doppelklick)
